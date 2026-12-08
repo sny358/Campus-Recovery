@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CampusRecover{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>My Dashboard</h1>
+  <div>
+    <a class="btn primary" href="{{ url_for('report', report_type='lost') }}">Report Lost</a>
+    <a class="btn outline" href="{{ url_for('report', report_type='found') }}">Report Found</a>
+  </div>
+</div>
+
+<section class="section">
+  <h2>My Reports</h2>
+
+  {% if reports %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Type</th><th>Location</th><th>Date</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for item in reports %}
+            <tr>
+              <td><a href="{{ url_for('item', item_id=item['id']) }}">{{ item['title'] }}</a></td>
+              <td>{{ item['report_type'] }}</td>
+              <td>{{ item['location'] }}</td>
+              <td>{{ item['incident_date'] }}</td>
+              <td><span class="badge">{{ item['status'] }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">You have not submitted any reports yet.</p>
+  {% endif %}
+</section>
+
+<section class="section">
+  <h2>Suggested Matches</h2>
+
+  {% if matches %}
+    <div class="match-list">
+      {% for match in matches %}
+        <div class="match-card">
+          <div>
+            <h3>{{ match['lost_title'] }} ↔ {{ match['found_title'] }}</h3>
+            <p>Match confidence: <strong>{{ match['score'] }}%</strong></p>
+          </div>
+
+          <div class="match-actions">
+            <a class="btn small" href="{{ url_for('item', item_id=match['lost_id']) }}">Lost</a>
+            <a class="btn small" href="{{ url_for('item', item_id=match['found_id']) }}">Found</a>
+
+            <form method="post" action="{{ url_for('match_action', match_id=match['id'], action='confirm') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn small primary">Confirm</button>
+            </form>
+
+            <form method="post" action="{{ url_for('match_action', match_id=match['id'], action='dismiss') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn small danger">Dismiss</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">No suggested matches yet.</p>
+  {% endif %}
+</section>
+
+<section class="section">
+  <h2>My Claims</h2>
+
+  {% if claims %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Claim Status</th><th>Item Status</th></tr>
+        </thead>
+        <tbody>
+          {% for claim in claims %}
+            <tr>
+              <td>{{ claim['title'] }}</td>
+              <td>{{ claim['status'] }}</td>
+              <td>{{ claim['item_status'] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">You have not claimed any found items.</p>
+  {% endif %}
+</section>
+{% endblock %}

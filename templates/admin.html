@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Admin — CampusRecover{% endblock %}
+
+{% block content %}
+<h1>Admin Console</h1>
+
+<section class="section">
+  <h2>Pending Claims</h2>
+
+  {% if claims %}
+    <div class="claim-admin">
+      {% for claim in claims %}
+        <div class="match-card">
+          <div>
+            <h3>{{ claim['title'] }}</h3>
+            <p><strong>Claimant:</strong> {{ claim['claimant_name'] }} ({{ claim['claimant_email'] }})</p>
+            <p><strong>Proof:</strong> {{ claim['proof_description'] }}</p>
+            <p><strong>Verification question:</strong> {{ claim['verification_question'] }}</p>
+          </div>
+
+          <div class="match-actions">
+            <form method="post" action="{{ url_for('claim_action', claim_id=claim['id'], action='approve') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn small primary">Verify & Return</button>
+            </form>
+
+            <form method="post" action="{{ url_for('claim_action', claim_id=claim['id'], action='reject') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn small danger">Reject</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">No pending claims.</p>
+  {% endif %}
+</section>
+
+<section class="section">
+  <h2>All Reports</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Title</th><th>Type</th><th>Status</th>
+          <th>Reporter</th><th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item['id'] }}</td>
+            <td><a href="{{ url_for('item', item_id=item['id']) }}">{{ item['title'] }}</a></td>
+            <td>{{ item['report_type'] }}</td>
+            <td>{{ item['status'] }}</td>
+            <td>{{ item['reporter_name'] }}</td>
+
+            <td>
+              {% if item['status'] != 'closed' %}
+                <form method="post" action="{{ url_for('close_item', item_id=item['id']) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn small danger">Close</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

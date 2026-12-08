@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Matches — CampusRecover{% endblock %}
+
+{% block content %}
+<h1>Smart Matches</h1>
+
+{% if matches %}
+  <div class="match-list">
+    {% for match in matches %}
+      <div class="match-card">
+        <div>
+          <h3>{{ match['lost_title'] }} ↔ {{ match['found_title'] }}</h3>
+          <p>{{ match['lost_location'] }} ↔ {{ match['found_location'] }}</p>
+          <p>Confidence: <strong>{{ match['score'] }}%</strong></p>
+          <span class="badge">{{ match['status'] }}</span>
+        </div>
+
+        <div class="match-actions">
+          <a class="btn small" href="{{ url_for('item', item_id=match['lost_id']) }}">Lost item</a>
+          <a class="btn small" href="{{ url_for('item', item_id=match['found_id']) }}">Found item</a>
+
+          {% if match['status'] == 'suggested' %}
+            <form method="post" action="{{ url_for('match_action', match_id=match['id'], action='confirm') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn small primary">Confirm</button>
+            </form>
+
+            <form method="post" action="{{ url_for('match_action', match_id=match['id'], action='dismiss') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn small danger">Dismiss</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty">No matches available yet.</p>
+{% endif %}
+{% endblock %}

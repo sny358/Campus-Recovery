@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ item['title'] }} — CampusRecover{% endblock %}
+
+{% block content %}
+<div class="item-layout">
+  <div class="item-main">
+    {% if item['image_path'] %}
+      <img class="item-image"
+           src="{{ url_for('uploaded_file', filename=item['image_path']) }}"
+           alt="{{ item['title'] }}">
+    {% endif %}
+
+    <h1>{{ item['title'] }}</h1>
+    <span class="badge {{ 'lost' if item['report_type'] == 'lost' else '' }}">
+      {{ item['report_type']|title }} · {{ item['status'] }}
+    </span>
+
+    <p>{{ item['description'] }}</p>
+
+    <div class="detail-grid">
+      <div><strong>Category</strong><span>{{ item['category'] }}</span></div>
+      <div><strong>Color</strong><span>{{ item['color'] or 'Not specified' }}</span></div>
+      <div><strong>Brand</strong><span>{{ item['brand'] or 'Not specified' }}</span></div>
+      <div><strong>Location</strong><span>{{ item['location'] }}</span></div>
+      <div><strong>Date</strong><span>{{ item['incident_date'] }}</span></div>
+      <div><strong>Reported by</strong><span>{{ item['reporter_name'] }}</span></div>
+    </div>
+
+    {% if item['report_type'] == 'found' and item['status'] not in ('returned', 'closed') %}
+      <div class="claim-box">
+        <h2>Claim This Item</h2>
+
+        <form method="post" action="{{ url_for('claim_item', item_id=item['id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <label>Describe proof of ownership</label>
+          <textarea name="proof_description" rows="3" required
+            placeholder="Example: It has a blue NASA sticker and a small scratch near the charging port."></textarea>
+
+          <label>Verification answer</label>
+          <input type="text" name="verification_answer" required
+            placeholder="Answer the owner's private verification question">
+
+          <button class="btn primary">Submit Claim</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <aside class="item-side">
+    {% if item['report_type'] == 'found' %}
+      <div class="side-card">
+        <h3>QR Recovery Tag</h3>
+        <p>Scan this QR code to open the public recovery page.</p>
+        <div class="qr-box">
+          <img src="{{ url_for('qr', item_id=item['id']) }}" alt="Recovery QR">
+        </div>
+        <a class="btn outline full" href="{{ url_for('recover', token=item['recovery_token']) }}">
+          Open Recovery Page
+        </a>
+      </div>
+    {% endif %}
+
+    <div class="side-card">
+      <h3>Possible Matches</h3>
+
+      {% if related %}
+        {% for match in related %}
+          <a class="match-row" href="{{ url_for('item', item_id=match['id']) }}">
+            <strong>{{ match['title'] }}</strong>
+            <span>{{ match['score'] }}% match</span>
+          </a>
+        {% endfor %}
+      {% else %}
+        <p class="empty">No matches yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="side-card">
+      <h3>Custody Timeline</h3>
+
+      {% for event in events %}
+        <p class="timeline-item">
+          <strong>{{ event['event'] }}</strong><br>
+          {{ event['created_at'] }}
+        </p>
+      {% else %}
+        <p class="empty">No activity yet.</p>
+      {% endfor %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

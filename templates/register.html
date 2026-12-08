@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Register — CampusRecover{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h1>Create Account</h1>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label>Full Name</label>
+    <input type="text" name="name" required>
+
+    <label>College Email</label>
+    <input type="email" name="email" required>
+
+    <label>Password</label>
+    <input type="password" name="password" minlength="8" required>
+
+    <label>Confirm Password</label>
+    <input type="password" name="confirm_password" minlength="8" required>
+
+    <button class="btn primary full">Register</button>
+  </form>
+
+  <p>Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+</div>
+{% endblock %}

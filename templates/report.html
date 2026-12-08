@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Report {{ report_type|title }} Item{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <h1>Report {{ report_type|title }} Item</h1>
+
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label>Item Title</label>
+    <input type="text" name="title" required
+           placeholder="Example: Black Dell laptop charger">
+
+    <label>Category</label>
+    <select name="category" required>
+      {% for category in categories %}
+        <option value="{{ category }}">{{ category }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Description</label>
+    <textarea name="description" rows="4" required
+      placeholder="Include useful details such as stickers, scratches, contents, model, or markings."></textarea>
+
+    <div class="form-row">
+      <div>
+        <label>Color</label>
+        <input type="text" name="color" placeholder="Black">
+      </div>
+
+      <div>
+        <label>Brand</label>
+        <input type="text" name="brand" placeholder="Dell">
+      </div>
+    </div>
+
+    <label>Location</label>
+    <select name="location" required>
+      {% for location in locations %}
+        <option value="{{ location }}">{{ location }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Date</label>
+    <input type="date" name="incident_date" required>
+
+    {% if report_type == 'lost' %}
+      <div class="unique-box">
+        <h3>Ownership Verification</h3>
+        <p>
+          This private question helps verify your identity if someone claims
+          to have found your item.
+        </p>
+
+        <label>Verification Question</label>
+        <input type="text" name="verification_question" required
+          placeholder="What sticker is on the back of your laptop?">
+
+        <label>Secret Answer</label>
+        <input type="text" name="verification_answer" required
+          placeholder="Example: Blue NASA sticker">
+      </div>
+    {% endif %}
+
+    <label>Item Photo (optional)</label>
+    <input type="file" name="image" accept="image/*" id="image-input">
+
+    <img id="image-preview" class="preview hidden" alt="Preview">
+
+    <button class="btn primary full">Submit Report</button>
+  </form>
+</div>
+{% endblock %}
